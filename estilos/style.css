@@ -194,3 +194,57 @@ body {
     height: 100%; 
     object-fit: cover; 
 }
+/* =========================================
+   RESPONSIVIDADE (MOBILE / CELULARES)
+========================================= */
+@media (max-width: 768px) {
+    
+    :root {
+        /* No celular, a barra ocupa 85% da tela, deixando um pedacinho do mapa aparecendo */
+        --largura-sidebar: 85vw; 
+    }
+
+    /* 1. Transforma a Sidebar em um painel flutuante sobre o mapa */
+    #sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        z-index: 2000; /* Fica acima dos botões nativos do Leaflet (que usam z-index 1000) */
+        background: rgba(253, 250, 246, 0.96); /* Levemente transparente para não perder o mapa de vista */
+    }
+
+    /* 2. Ajusta o Botão de Recolher (Acessibilidade para Toque) */
+    .toggle-btn {
+        width: 44px;      /* Dedos precisam de áreas de clique um pouco maiores */
+        height: 44px;
+        top: 15px;
+    }
+    
+    #toggle-left { 
+        right: -44px;     /* Acompanha o novo tamanho do botão */
+    }
+
+    /* 3. Ajuste da Barra de Pesquisa e Lista Suspensa */
+    .search-container {
+        margin-top: 5px;
+    }
+    
+    .autocomplete-items {
+        max-height: 200px; /* Reduz a altura da lista para sobrar espaço quando o teclado do celular abrir */
+        font-size: 13px;
+    }
+
+    /* 4. Caixa de Informação do Leaflet (Tooltip de Hover/Info) */
+    .info {
+        max-width: 180px;  /* Impede que a caixa de info ocupe a tela toda no celular */
+        font-size: 12px;
+        line-height: 1.3;
+        padding: 6px;
+    }
+    
+    .info h4 {
+        font-size: 13px;
+        margin-bottom: 3px;
+    }
+}
