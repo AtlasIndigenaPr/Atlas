@@ -1,0 +1,12 @@
+{
+  "_modelo": {
+    "resumo": "Texto curto de apresentação da terra indígena.",
+    "historico": "Primeiro parágrafo do histórico.\n\nSegundo parágrafo (separe os parágrafos com uma linha em branco).",
+    "fotos": [
+      { "src": "Fotos/nome-da-foto.jpg", "legenda": "Legenda da foto" }
+    ],
+    "links": [
+      { "texto": "Nome do documento ou da reportagem", "url": "https://" }
+    ]
+  }
+}

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acervo de Fotos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="estilos/menu.css">
+
+    <style>
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Open Sans', sans-serif; 
+            background-color: #f7f9f8; 
+            color: #2c3e50; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 40px auto; 
+            padding: 0 24px; 
+        }
+        
+        /* CABEÇALHO DA NAVEGAÇÃO */
+        .navegacao-header { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding-bottom: 16px; 
+            margin-bottom: 30px; 
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .btn-voltar { 
+            background: #ffffff; 
+            color: #4a5568; 
+            padding: 8px 18px; 
+            border-radius: 50px; 
+            border: 1px solid #e2e8f0; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 0.9em;
+            transition: all 0.25s ease; 
+            display: none; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .btn-voltar:hover { 
+            background-color: #2d6a4f; 
+            color: #ffffff; 
+            border-color: #2d6a4f;
+            transform: translateX(-3px);
+        }
+
+        .tema-titulo { 
+            color: #1b4332; 
+            font-size: 1.6em; 
+            margin: 0; 
+            font-weight: 700; 
+            letter-spacing: -0.3px;
+        }
+
+        /* GRIDS GERAIS */
+        .secao-titulo { 
+            font-size: 1.05em; 
+            color: #718096; 
+            margin: 24px 0 16px 0; 
+            font-weight: 600; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .grid { display: grid; gap: 24px; margin-bottom: 35px; }
+        .grid-pastas { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .grid-fotos { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        /* CARDS DAS PASTAS */
+        .pasta-card { 
+            background: #ffffff; 
+            border: 1px solid rgba(0, 0, 0, 0.04); 
+            border-radius: 16px; 
+            padding: 24px 20px; 
+            cursor: pointer; 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+        }
+
+        .pasta-card:hover { 
+            background-color: #ffffff; 
+            transform: translateY(-4px); 
+            box-shadow: 0 12px 28px rgba(45, 106, 79, 0.12); 
+            border-color: rgba(45, 106, 79, 0.2);
+        }
+
+        .pasta-icon-wrapper {
+            width: 52px;
+            height: 52px;
+            background: #eef7f2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .pasta-card:hover .pasta-icon-wrapper {
+            background: #2d6a4f;
+            transform: scale(1.05);
+        }
+
+        .pasta-icon { 
+            font-size: 1.3em; 
+            color: #2d6a4f;
+            transition: color 0.3s ease;
+        }
+
+        .pasta-card:hover .pasta-icon {
+            color: #ffffff;
+        }
+
+        .pasta-titulo { 
+            font-size: 1.05em; 
+            font-weight: 600; 
+            color: #2d3748; 
+            margin: 0; 
+            line-height: 1.4;
+        }
+
+        /* CARDS DAS FOTOS */
+        .foto-card { 
+            position: relative; 
+            border-radius: 16px; 
+            overflow: hidden; 
+            cursor: pointer; 
+            aspect-ratio: 1 / 1; 
+            background-color: #edf2f7; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); 
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        
+        .foto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 30px rgba(0,0,0,0.1); 
+        }
+
+        .foto-thumb { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: block; 
+        }
+        
+        .foto-card:hover .foto-thumb { 
+            transform: scale(1.08); 
+        }
+        
+        /* OVERLAY E BOTÃO DE DOWNLOAD DIRETO */
+        .foto-overlay { 
+            position: absolute; 
+            inset: 0; 
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.3) 40%, transparent 60%); 
+            opacity: 0; 
+            transition: opacity 0.3s ease; 
+            display: flex; 
+            align-items: flex-end; 
+            justify-content: space-between; 
+            padding: 20px; 
+        }
+        
+        .foto-card:hover .foto-overlay { 
+            opacity: 1; 
+        }
+        
+        .foto-info { 
+            flex-grow: 1; 
+            padding-right: 12px; 
+        }
+
+        .foto-titulo { 
+            color: #ffffff; 
+            margin: 0; 
+            font-size: 1em; 
+            font-weight: 500; 
+            line-height: 1.4;
+            display: -webkit-box; 
+            line-clamp: 2; 
+            -webkit-line-clamp: 2; 
+            -webkit-box-orient: vertical; 
+            overflow: hidden; 
+        }
+        
+        .btn-baixar-card { 
+            background-color: #eef7f2; 
+            color: #2d6a4f; 
+            width: 42px; 
+            height: 42px; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            text-decoration: none; 
+            font-size: 1.1em; 
+            flex-shrink: 0; 
+            transition: all 0.25s ease; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+        }
+        
+        .btn-baixar-card:hover { 
+            background-color: #2d6a4f;
+            color: #ffffff;
+            transform: scale(1.1); 
+        }
+
+        /* LIGHTBOX (TELA CHEIA) */
+        .lightbox { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            background-color: rgba(11, 23, 18, 0.9); 
+            z-index: 99999; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            backdrop-filter: blur(8px); 
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.ativo {
+            opacity: 1;
+        }
+
+        .lightbox-header { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            padding: 24px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            box-sizing: border-box; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+            z-index: 2;
+        }
+
+        .lightbox-titulo { 
+            color: #ffffff; 
+            margin: 0; 
+            font-size: 1.3em; 
+            font-weight: 500; 
+            max-width: 60%;
+            line-height: 1.4;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-acoes { 
+            display: flex; 
+            gap: 24px; 
+            align-items: center; 
+        }
+
+        .btn-download-full { 
+            background-color: #e07a5f; 
+            color: #ffffff; 
+            padding: 10px 20px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 0.95em; 
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(224, 122, 95, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download-full:hover { 
+            background-color: #c96d55; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(224, 122, 95, 0.4);
+        }
+
+        .close-lightbox { 
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: #ffffff; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+        }
+
+        .close-lightbox:hover { 
+            background: rgba(255,255,255,0.2);
+            color: #ffb3b3; 
+        }
+
+        .lightbox-img { 
+            max-width: 90%; 
+            max-height: 85vh; 
+            object-fit: contain; 
+            border-radius: 8px; 
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4); 
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+
+        .lightbox.ativo .lightbox-img {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <script src="js/menu.js"></script>
+
+<div class="container">
+    
+    <!-- Cabeçalho Dinâmico -->
+    <div class="navegacao-header">
+        <button id="btn-voltar" class="btn-voltar" onclick="voltarNivel()">
+            <i class="fa-solid fa-arrow-left"></i> Voltar
+        </button>
+        <h2 id="titulo-atual" class="tema-titulo">Galeria de Fotos</h2>
+    </div>
+
+    <div id="loading" style="text-align: center; padding: 40px; color: #718096; font-weight: 500;">
+        <i class="fa-solid fa-circle-notch fa-spin" style="margin-right: 8px; color: #2d6a4f;"></i> Carregando arquivos...
+    </div>
+    
+    <!-- Containers Dinâmicos -->
+    <div id="container-pastas" style="display: none;">
+        <h4 class="secao-titulo">Pastas</h4>
+        <div id="grid-pastas" class="grid grid-pastas"></div>
+    </div>
+
+    <div id="container-fotos" style="display: none;">
+        <h4 class="secao-titulo">Fotos</h4>
+        <div id="grid-fotos" class="grid grid-fotos"></div>
+    </div>
+
+</div>
+
+<!-- LIGHTBOX -->
+<div id="fotoModal" class="lightbox">
+    <div class="lightbox-header">
+        <h3 class="lightbox-titulo" id="modal-titulo">Título da Foto</h3>
+        <div class="lightbox-acoes">
+            <a href="#" id="modal-download" class="btn-download-full" target="_blank" download>
+                <i class="fa-solid fa-download"></i> Baixar Alta Resolução
+            </a>
+            <span class="close-lightbox" onclick="fecharLightbox()">
+                <i class="fa-solid fa-xmark"></i>
+            </span>
+        </div>
+    </div>
+    <img id="modal-img" class="lightbox-img" src="" alt="Visualização ampliada">
+</div>
+
+<script>
+    const ROOT_FOLDER_ID = '1pGYvuuChZXUwFqGJAI-ddzg4QnsVY3I1';
+    const API_KEY = 'AIzaSyBK6lkCsjVrRqHiLJ1b2jLiWU-Rp-t-lQc';
+
+    let historicoNavegacao = [];
+
+    abrirPasta(ROOT_FOLDER_ID, 'Galeria de Fotos');
+
+    async function abrirPasta(idPasta, nomePasta, ehVoltar = false) {
+        if (!ehVoltar) {
+            historicoNavegacao.push({ id: idPasta, nome: nomePasta });
+        }
+        atualizarCabecalho();
+
+        document.getElementById('container-pastas').style.display = 'none';
+        document.getElementById('container-fotos').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('loading').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="margin-right: 8px; color: #2d6a4f;"></i> Carregando arquivos...';
+
+        const gridPastas = document.getElementById('grid-pastas');
+        const gridFotos = document.getElementById('grid-fotos');
+        gridPastas.innerHTML = '';
+        gridFotos.innerHTML = '';
+
+        const query = `'${idPasta}' in parents and (mimeType='application/vnd.google-apps.folder' or mimeType contains 'image/') and trashed=false`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name,mimeType,thumbnailLink,webContentLink)&orderBy=folder,name&key=${API_KEY}`;
+        
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            if (data.error) {
+                throw new Error(data.error.message || "Erro retornado pela API");
+            }
+
+            document.getElementById('loading').style.display = 'none';
+
+            if (!data.files || data.files.length === 0) {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('loading').innerHTML = 'Esta pasta está vazia.';
+                return;
+            }
+
+            let temPastas = false;
+            let temFotos = false;
+            let htmlPastas = '';
+            let htmlFotos = '';
+
+            data.files.forEach(arquivo => {
+                const nomeEscapado = arquivo.name.replace(/'/g, "\\'");
+
+                if (arquivo.mimeType === 'application/vnd.google-apps.folder') {
+                    temPastas = true;
+                    htmlPastas += `
+                        <div class="pasta-card" onclick="abrirPasta('${arquivo.id}', '${nomeEscapado}')">
+                            <div class="pasta-icon-wrapper">
+                                <i class="fa-solid fa-images pasta-icon"></i>
+                            </div>
+                            <h3 class="pasta-titulo">${arquivo.name}</h3>
+                        </div>
+                    `;
+                } else if (arquivo.mimeType.includes('image/')) {
+                    temFotos = true;
+                    const tituloLimpo = arquivo.name.replace(/\.[^/.]+$/, ""); 
+                    const tituloEscapado = tituloLimpo.replace(/'/g, "\\'");
+
+                    let imgThumb = "";
+                    let imgFull = "";
+
+                    if (arquivo.thumbnailLink) {
+                        const urlBase = arquivo.thumbnailLink.split('=')[0];
+                        imgThumb = urlBase + '=s600-c';
+                        imgFull = urlBase + '=s2048';
+                    } else {
+                        imgThumb = `https://drive.google.com/thumbnail?id=${arquivo.id}&sz=w600-h600`;
+                        imgFull = `https://drive.google.com/uc?id=${arquivo.id}`;
+                    }
+
+                    const linkDownload = arquivo.webContentLink || imgFull;
+
+                    htmlFotos += `
+                        <div class="foto-card" onclick="abrirLightbox('${imgFull}', '${tituloEscapado}', '${linkDownload}')">
+                            <img src="${imgThumb}" alt="${tituloLimpo}" class="foto-thumb" loading="lazy">
+                            <div class="foto-overlay">
+                                <div class="foto-info">
+                                    <h3 class="foto-titulo">${tituloLimpo}</h3>
+                                </div>
+                                <a href="${linkDownload}" class="btn-baixar-card" download title="Baixar Original" onclick="event.stopPropagation()">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            gridPastas.innerHTML = htmlPastas;
+            gridFotos.innerHTML = htmlFotos;
+
+            if (temPastas) document.getElementById('container-pastas').style.display = 'block';
+            if (temFotos) document.getElementById('container-fotos').style.display = 'block';
+
+        } catch (error) {
+            console.error("Erro ao carregar o Drive:", error);
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loading').innerHTML = 'Erro ao carregar o conteúdo. Verifique se as permissões da pasta estão públicas.';
+        }
+    }
+
+    function atualizarCabecalho() {
+        const btnVoltar = document.getElementById('btn-voltar');
+        const titulo = document.getElementById('titulo-atual');
+
+        if (historicoNavegacao.length > 1) {
+            btnVoltar.style.display = 'inline-flex';
+        } else {
+            btnVoltar.style.display = 'none';
+        }
+
+        const atual = historicoNavegacao[historicoNavegacao.length - 1];
+        if (atual) {
+            titulo.innerText = atual.nome;
+        }
+    }
+
+    function voltarNivel() {
+        if (historicoNavegacao.length > 1) {
+            historicoNavegacao.pop();
+            const anterior = historicoNavegacao[historicoNavegacao.length - 1];
+            abrirPasta(anterior.id, anterior.nome, true);
+        }
+    }
+
+    function abrirLightbox(imgUrl, titulo, downloadUrl) {
+        const modal = document.getElementById('fotoModal');
+        document.getElementById('modal-img').src = imgUrl;
+        document.getElementById('modal-titulo').innerText = titulo;
+        document.getElementById('modal-download').href = downloadUrl;
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add("ativo"), 10);
+        document.body.style.overflow = "hidden";
+    }
+
+    function fecharLightbox() {
+        const modal = document.getElementById('fotoModal');
+        modal.classList.remove("ativo");
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.getElementById('modal-img').src = '';
+            document.body.style.overflow = "auto";
+        }, 300);
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('fotoModal');
+        if (event.target === modal) {
+            fecharLightbox();
+        }
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            fecharLightbox();
+        }
+    });
+</script>
+
+</body>
+</html>

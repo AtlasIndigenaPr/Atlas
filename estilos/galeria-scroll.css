@@ -1,0 +1,52 @@
+#conteudos {
+    position: relative;
+    overflow: clip;
+    width: 100%;
+    min-height: 750px; /* espaço suficiente para duas faixas cruzarem bem */
+}
+
+/* Mantém os conteúdos principais acima dos trilhos de fundo */
+#conteudos > :not(.galeria-trilho) {
+    position: relative;
+    z-index: 1;
+}
+
+.galeria-trilho {
+    --trilho-x: 0px;
+
+    position: absolute;
+    left: 0;
+    z-index: 0;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+    width: max-content;
+    padding-inline: 5vw;
+
+    pointer-events: none;
+    will-change: transform;
+    transform: translateY(-80%) translateX(var(--trilho-x));
+}
+
+/* Metade superior: vem da esquerda para a direita */
+.galeria-trilho--esq-dir {
+    top: 25%;
+}
+
+/* Metade inferior: vem da direita para a esquerda */
+.galeria-trilho--dir-esq {
+    top: 75%;
+}
+
+.galeria-trilho img {
+    /* Aprox. metade da altura da tela/seção para não invadir a outra faixa */
+    height: clamp(80px, 15vh, 250px);
+    width: auto;
+    display: block;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    user-select: none;
+}

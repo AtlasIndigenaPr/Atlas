@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Análises Territoriais | Atlas Indígena PR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilos/menu.css">
+    <style>
+        body { margin: 0; font-family: 'Open Sans', sans-serif; color: #333; background: #fdfaf6; line-height: 1.6; }
+        .miolo { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .topo { background: linear-gradient(135deg, rgb(0,160,0), #006b00); color: #fff; padding: 30px 0 28px; }
+        h1 { font-family: 'Merriweather', serif; font-size: 2.2em; line-height: 1.2; margin: 0 0 10px; }
+        .topo p { max-width: 700px; margin: 0 0 16px; }
+        #busca { width: 100%; max-width: 420px; box-sizing: border-box; padding: 10px 18px; border: none; border-radius: 25px; font: inherit; }
+        #contagem { margin: 22px 0 12px; color: #777; font-size: .9em; }
+
+        #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding-bottom: 50px; }
+        .ti { display: block; background: #fff; border-radius: 15px; border-left: 6px solid var(--cor); padding: 16px 18px; text-decoration: none; color: #555;
+              box-shadow: 0 4px 15px rgba(0,0,0,.08); transition: transform .3s, box-shadow .3s; }
+        .ti:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(0,0,0,.25); }
+        .ti h3 { font-family: 'Merriweather', serif; font-size: 1.2em; color: #8b4513; margin: 0 0 6px; }
+        .ti p { margin: 0 0 4px; font-size: .92em; }
+        .selo { display: inline-block; margin-top: 6px; background: var(--cor); color: #fff; border-radius: 12px; padding: 1px 10px; font-size: .8em; font-weight: 600; }
+    </style>
+</head>
+<body>
+<script src="js/menu.js"></script>
+
+<header class="topo"><div class="miolo">
+    <h1>Análises Territoriais</h1>
+    <p>Fichas territoriais das Terras Indígenas do Paraná: escolha uma terra para ver seus dados, sua localização e os conteúdos reunidos sobre ela.</p>
+    <input id="busca" type="search" placeholder="Buscar por terra, etnia ou município…" autocomplete="off">
+</div></header>
+
+<main class="miolo">
+    <div id="contagem"></div>
+    <div id="lista"></div>
+</main>
+
+<script src="js/terras.js"></script>
+<script>
+(function () {
+    const T = window.Terras;
+    const lista = document.getElementById('lista');
+    const busca = document.getElementById('busca');
+    const contagem = document.getElementById('contagem');
+    let terras = [];
+
+    const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    function desenhar() {
+        const q = simples(busca.value.trim());
+        const vistas = terras.filter(t => simples([t.nome, t.etnias.join(' '), t.municipios.join(' ')].join(' ')).includes(q));
+        contagem.textContent = vistas.length + (vistas.length === 1 ? ' terra indígena' : ' terras indígenas');
+        lista.innerHTML = vistas.map(t => `
+            <a class="ti" href="ficha.html?ti=${encodeURIComponent(t.cod)}" style="--cor:${T.corFase(t.fase)}">
+                <h3>${T.esc(t.nome)}</h3>
+                <p>${T.esc(t.etnias.join(', '))}</p>
+                <p>${T.esc(t.municipios.join(', '))} · ${T.num(t.ha, 0)} ha</p>
+                <span class="selo">${T.esc(t.fase)}</span>
+            </a>`).join('') || '<p>Nenhuma terra encontrada.</p>';
+    }
+
+    T.carregar()
+        .then(feicoes => {
+            terras = feicoes.map(f => T.ler(f)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+            desenhar();
+        })
+        .catch(() => { contagem.textContent = 'Não foi possível carregar os dados das terras indígenas.'; });
+
+    busca.addEventListener('input', desenhar);
+})();
+</script>
+</body>
+</html>
